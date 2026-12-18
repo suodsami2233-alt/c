@@ -15,9 +15,9 @@ jobs:
       - name: Setup Clang & Kernel Source (6.1.157-android14-11)
         run: |
           mkdir -p kernel_build && cd kernel_build
-          git clone --depth=1 -b android14-6.1 https://googlesource.com/kernel/common kernel
+          git clone --depth=1 -b android14-6.1 https://android.googlesource.com/kernel/common kernel
           mkdir -p clang && cd clang
-          curl -L https://googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r530567.tar.gz -o clang.tar.gz
+          curl -L https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r530567.tar.gz -o clang.tar.gz
           tar -xzf clang.tar.gz
 
       - name: Integrate SukiSU-Ultra
