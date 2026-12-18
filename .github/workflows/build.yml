@@ -7,41 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Install Build Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y git curl bc bison flex libssl-dev libelf-dev cpio python3 zstd lz4
-
-      - name: Setup Clang & Kernel Source (6.1.157-android14-11)
-        run: |
-          mkdir -p kernel_build && cd kernel_build
-          git clone --depth=1 -b android14-6.1 https://android.googlesource.com/kernel/common kernel
-          mkdir -p clang && cd clang
-          curl -L https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r530567.tar.gz -o clang.tar.gz
-          tar -xzf clang.tar.gz
-          rm -f clang.tar.gz
-
-      - name: Integrate SukiSU-Nova
-        run: |
-          cd kernel_build/kernel
-          git clone --depth=1 -b builtin https://github.com/SukiSU-Nova/SukiSU-Nova.git KernelSU
-          ln -sf "$PWD/KernelSU/kernel" drivers/kernelsu
-          printf "\nobj-$(CONFIG_KSU) += kernelsu/\n" >> drivers/Makefile
-          python3 -c 'p="drivers/Kconfig"; c=open(p).read(); i=c.rfind("endmenu"); open(p,"w").write(c[:i]+'
-source "drivers/kernelsu/Kconfig"
-'+c[i:])'
-
-      - name: Apply 2.8GHz Prime Core Overclock Patch
-        run: |
-          cd kernel_build/kernel
-          python3 -c 'import re; p="drivers/cpufreq/qcom-cpufreq-hw.c"; c=open(p).read(); m=re.search(rdev_pm_opp_add\([^;]+;", c); assert m; t=m.group(0); r=t+"\n\t\tif (policy->cpu == 7 && freq == 2700000) dev_pm_opp_add(cpu_dev, 2800000UL * 1000, volt + 25000);"; open(p,"w").write(c.replace(t,r,1))'
-
-      - name: Compile GKI Image
-        run: |
-          cd kernel_build/kernel
-          export PATH="$PWD/../clang/bin":$PATH
+    runs-on: ubuntu-m…Ñ•ÍÐ(€€€ÍÑ•ÁÌè(€€€€€€´¹…µ”è%¹ÍÑ…±°	Õ¥±•Á•¹‘•¹¥•Ì(€€€€€€€ÉÕ¸èð(€€€€€€€€€ÍÕ‘¼…ÁÐµ•ÐÕÁ‘…Ñ”(€€€€€€€€€ÍÕ‘¼…ÁÐµ•Ð¥¹ÍÑ…±°€µä¥ÐÕÉ°‰Œ‰¥Í½¸™±•à±¥‰ÍÍ°µ‘•Ø±¥‰•±˜µ‘•ØÁ¥¼ÁåÑ¡½¸ÌéÍÑ±èÐ((€€€€€€´¹…µ”èM•ÑÕÀ±…¹œ€˜-•É¹•°M½ÕÉ”€ Ø¸Ä¸ÄÔÜµ…¹‘É½¥ÄÐ´ÄÄ¤(€€€€€€€ÉÕ¸èð(€€€€€€€€€µ­‘¥È€µÀ­•É¹•±}‰Õ¥±€˜˜­•É¹•±}‰Õ¥±(€€€€€€€€€¥Ð±½¹”€´µ‘•ÁÑ ôÄ€µˆ…¹‘É½¥ÄÐ´Ø¸Ä¡ÑÑÁÌè¼½…¹‘É½¥¹½½±•Í½ÕÉ”¹½´½­•É¹•°½½µµ½¸­•É¹•°(€€€€€€€€€µ­‘¥È€µÀ±…¹œ€˜˜±…¹œ(€€€€€€€€€ÕÉ°€µ0¡ÑÑÁÌè¼½…¹‘É½¥¹½½±•Í½ÕÉ”¹½´½Á±…Ñ™½É´½ÁÉ•‰Õ¥±ÑÌ½±…¹œ½¡½ÍÐ½±¥¹ÕàµààØ¼­…É¡¥Ù”½É•™Ì½¡•…‘Ì½µ…¥¸½±…¹œµÈÔÌÀÔØÜ¹Ñ…È¹è€µ¼±…¹œ¹Ñ…È¹è(€€€€€€€€€Ñ…È€µáé˜±…¹œ¹Ñ…È¹è(€€€€€€€€€É´€µ˜±…¹œ¹Ñ…È¹è((€€€€€€´¹…µ”è%¹Ñ•É…Ñ”MÕ­¥MTµ9½Ù„(€€€€€€€ÉÕ¸èð(€€€€€€€€€­•É¹•±}‰Õ¥±½­•É¹•°(€€€€€€€€€¥Ð±½¹”€´µ‘•ÁÑ ôÄ€µˆ‰Õ¥±Ñ¥¸¡ÑÑÁÌè¼½¥Ñ¡Õˆ¹½´½MÕ­¥MTµ9½Ù„½MÕ­¥MTµ9½Ù„¹¥Ð-•É¹•±MT(€€€€€€€€€±¸€µÍ˜€ˆ‘A]½-•É¹•±MT½­•É¹•°ˆ‘É¥Ù•ÉÌ½­•É¹•±ÍÔ(€€€€€€€€€ÁÉ¥¹Ñ˜€‰q¹½‰¨´¡=9%}-MT¤€¬ô­•É¹•±ÍÔ½q¸ˆ€øø‘É¥Ù•ÉÌ½5…­•™¥±”(€€€€€€€€€ÁåÑ¡½¸Ì€µŒ€Àô‰‘É¥Ù•ÉÌ½-½¹™¥œˆìŒõ½Á•¸¡À¤¹É•… ¤ì¤õŒ¹É™¥¹ ‰•¹‘µ•¹Ôˆ¤ì½Á•¸¡À°‰Üˆ¤¹ÝÉ¥Ñ”¡lé¥t¬œ)Í½ÕÉ”€‰‘É¥Ù•ÉÌ½­•É¹•±ÍÔ½-½¹™¥œˆ(œ¹m¤ét¤œ((€€€€€€´¹…µ”èÁÁ±ä€È¸á!èAÉ¥µ”½É”=Ù•É±½¬A…Ñ (€€€€€€€ÉÕ¸èð(€€€€€€€€€­•É¹•±}‰Õ¥±½­•É¹•°(€€€€€€€€€ÁåÑ¡½¸Ì€µŒ€¥µÁ½ÉÐÉ”ìÀô‰‘É¥Ù•ÉÌ½ÁÕ™É•Ä½Å½´µÁÕ™É•Äµ¡Ü¹ŒˆìŒõ½Á•¸¡À¤¹É•… ¤ì´õÉ”¹Í•…É ¡À‰‘•Ù}Áµ}½ÁÁ}…‘‘p¡mxít¬ìˆ°Œ¤ì…ÍÍ•ÉÐ´ìÐõ´¹É½ÕÀ À¤ìÈõÐ¬‰q¹qÑqÑ¥˜€¡Á½±¥ä´ùÁÔ€ôô€Ü€˜˜™É•Ä€ôô€ÈÜÀÀÀÀÀ¤‘•Ù}Áµ}½ÁÁ}…‘¡ÁÕ}‘•Ø°€ÈàÀÀÀÀÁU0€¨€ÄÀÀÀ°Ù½±Ð€¬€ÈÔÀÀÀ¤ìˆì½Á•¸¡À°‰Üˆ¤¹ÝÉ¥Ñ”¡Œ¹É•Á±…”¡Ð±È°Ä¤¤œ((€€€€€€´¹…µ”è½µÁ¥±”-$%µ…”(€€€€€€€ÉÕ¸èð(€€€€€€€€€­•É¹•±}‰Õ¥±½­•É¹•°(€€€€€€€€€•áÁ½ÉÐAQ ôˆ‘A]¼¸¸/clang/bin":$PATH
           make ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig
           ./scripts/config --set-str CONFIG_LOCALVERSION "-android14-11-g78a0a76cd7b7"
           make -j$(nproc) ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
