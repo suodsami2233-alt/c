@@ -23,25 +23,12 @@ jobs:
       - name: Integrate SukiSU-Ultra
         run: |
           cd kernel_build/kernel
-          curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s main
+          curl -LSs "https://githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s main
 
       - name: Apply 2.8GHz Prime Core Overclock Patch
         run: |
           cd kernel_build/kernel
-          python3 - << 'EOF'
-path = "drivers/cpufreq/qcom-cpufreq-hw.c"
-with open(path, "r") as f:
-    code = f.read()
-target = "dev_pm_opp_add(cpu_dev, freq * 1000UL, volt);"
-patch = """dev_pm_opp_add(cpu_dev, freq * 1000UL, volt);
-\tif (policy->cpu == 7 && freq == 2700000) {
-\t\tdev_pm_opp_add(cpu_dev, 2800000 * 1000UL, volt + 25000);
-\t}"""
-assert target in code, "Target line not found in qcom-cpufreq-hw.c!"
-code = code.replace(target, patch, 1)
-with open(path, "w") as f:
-    f.write(code)
-EOF
+          python3 -c 'p="drivers/cpufreq/qcom-cpufreq-hw.c"; c=open(p).read(); t="dev_pm_opp_add(cpu_dev, freq * 1000UL, volt);"; r=t+"\n\tif (policy->cpu == 7 && freq == 2700000) dev_pm_opp_add(cpu_dev, 2800000 * 1000UL, volt + 25000);"; assert t in c; open(p,"w").write(c.replace(t,r,1))'
 
       - name: Compile GKI Image
         run: |
