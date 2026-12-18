@@ -15,25 +15,26 @@ jobs:
       - name: Setup Clang & Kernel Source (6.1.157-android14-11)
         run: |
           mkdir -p kernel_build && cd kernel_build
-          git clone --depth=1 -b android14-6.1 https://android.googlesource.com kernel
+          git clone --depth=1 -b android14-6.1 https://android.googlesource.com/kernel/common kernel
           mkdir -p clang && cd clang
-          curl -L https://android.googlesource.com -o clang.tar.gz
+          curl -L https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r530567.tar.gz -o clang.tar.gz
           tar -xzf clang.tar.gz
+          rm -f clang.tar.gz
 
       - name: Integrate SukiSU-Ultra
         run: |
           cd kernel_build/kernel
-          curl -LSs "https://raw.githubusercontent.com" | bash -s main
+          curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s main
 
       - name: Apply 2.8GHz Prime Core Overclock Patch
         run: |
           cd kernel_build/kernel
-          python3 -c 'import re; p="drivers/cpufreq/qcom-cpufreq-hw.c"; c=open(p).read(); m=re.search(r"dev_pm_opp_add\([^;]+;", c); assert m; t=m.group(0); r=t+"\n\t\tif (policy->cpu == 7 && freq == 2700000) dev_pm_opp_add(cpu_dev, 2800000UL * 1000, volt + 25000);"; open(p,"w").write(c.replace(t,r,1))'
+          python3 -c 'import re; p="drivers/cpufreq/qcom-cpufreq-hw.c"; c=open(p).read(); m=re.search(r"dev_pm_opp_add\([^;]+;", c); assert m; t=m.group(0); r=t+"\n\t\tif (policy->cpu == 7 && freq == 2700000) dev_pm_opp_add(cpu_dev, 2800000UL * 1000, volt + 25000);"; open(p,"w").write(c.replace(t,r,1m)
 
       - name: Compile GKI Image
         run: |
           cd kernel_build/kernel
-          export PATH="$PWD/../clang/bin:$PATH"
+          export PATH="$PWD/../clang/bin":$PATH
           make ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig
           ./scripts/config --set-str CONFIG_LOCALVERSION "-android14-11-g78a0a76cd7b7"
           make -j$(nproc) ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
