@@ -1,0 +1,58 @@
+name: Build POCO M8 Pro 2.8GHz Kernel (6.1.157)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git curl bc bison flex libssl-dev libelf-dev cpio python3 zstd lz4
+
+      - name: Setup Clang & Kernel Source (6.1.157-android14-11)
+        run: |
+          mkdir -p kernel_build && cd kernel_build
+          git clone --depth=1 -b android14-6.1 https://googlesource.com/kernel/common kernel
+          mkdir -p clang && cd clang
+          curl -L https://googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r530567.tar.gz -o clang.tar.gz
+          tar -xzf clang.tar.gz
+
+      - name: Integrate SukiSU-Ultra
+        run: |
+          cd kernel_build/kernel
+          curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s main
+
+      - name: Apply 2.8GHz Prime Core Overclock Patch
+        run: |
+          cd kernel_build/kernel
+          python3 - << 'EOF'
+path = "drivers/cpufreq/qcom-cpufreq-hw.c"
+with open(path, "r") as f:
+    code = f.read()
+target = "dev_pm_opp_add(cpu_dev, freq * 1000UL, volt);"
+patch = """dev_pm_opp_add(cpu_dev, freq * 1000UL, volt);
+\tif (policy->cpu == 7 && freq == 2700000) {
+\t\tdev_pm_opp_add(cpu_dev, 2800000 * 1000UL, volt + 25000);
+\t}"""
+assert target in code, "Target line not found in qcom-cpufreq-hw.c!"
+code = code.replace(target, patch, 1)
+with open(path, "w") as f:
+    f.write(code)
+EOF
+
+      - name: Compile GKI Image
+        run: |
+          cd kernel_build/kernel
+          export PATH="$PWD/../clang/bin:$PATH"
+          make ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig
+          ./scripts/config --set-str CONFIG_LOCALVERSION "-android14-11-g78a0a76cd7b7"
+          make -j$(nproc) ARCH=arm64 LLVM=1 LLVM_IAS=1 Image
+
+      - name: Upload Patched Kernel Image
+        uses: actions/upload-artifact@v4
+        with:
+          name: POCO-M8-Pro-2.8GHz-Image
+          path: kernel_build/kernel/arch/arm64/boot/Image
